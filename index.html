@@ -1,15 +1,270 @@
-function whatsappUrl(order) {
-  const digits = String(order.phone || "").replace(/\D+/g, "");
-  const remaining = Math.max(0, parseNumber(order.total) - parseNumber(order.paid));
-  const statusMap = {
-    "قيد التجهيز": "Hazırlık aşamasında",
-    "تم الشحن": "Kargoya verildi",
-    "مكتمل": "Tamamlandı",
-    "ملغي": "İptal edildi"
-  };
-  const trStatus = statusMap[order.status] || order.status;
-  const msg = encodeURIComponent(
-    `Merhaba ${order.customer}, (${order.item}) siparişiniz hakkında - Durum: ${trStatus}, Toplam: ${formatNum(order.total)}, Ödenen: ${formatNum(order.paid)}, Kalan: ${formatNum(remaining)}.`
-  );
-  return digits ? `https://wa.me/${digits}?text=${msg}` : `https://wa.me/?text=${msg}`;
-}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دفتر الطلبات - Sipariş Defteri</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 960px; margin: 0 auto; }
+    h1 { margin: 0 0 14px; font-size: 1.4rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    input, select, button, textarea {
+      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.95rem;
+    }
+    button { cursor: pointer; font-weight: 600; border: none; background: var(--accent-2); color: #06202a; }
+    button.primary { background: var(--accent); color: #052e16; }
+    button.danger { background: var(--danger); color: #fff; }
+    button.ghost { background: #334155; color: var(--text); }
+    .summary { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-weight: 700; }
+    .summary span { background: #0f172a; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .toolbar button, .toolbar label { width: auto; }
+    label.file-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px;
+      border-radius: 8px; background: #334155; color: var(--text); cursor: pointer; font-weight: 600;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: right; font-size: 0.9rem; }
+    th { color: var(--muted); }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .actions button { width: auto; padding: 6px 10px; font-size: 0.82rem; }
+    .muted { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>دفتر الطلبات - Sipariş Defteri</h1>
+
+    <div class="card">
+      <form id="orderForm" class="grid">
+        <input id="customer" type="text" placeholder="اسم العميل" required />
+        <input id="phone" type="tel" placeholder="رقم واتساب (مثال: 905551234567)" />
+        <input id="item" type="text" placeholder="المنتج / الوصف" required />
+        <input id="total" type="text" inputmode="decimal" placeholder="الإجمالي (مثال: 115.000)" required />
+        <input id="paid" type="text" inputmode="decimal" placeholder="المدفوع (مثال: 80.000)" value="0" />
+        <select id="status">
+          <option value="قيد التجهيز">قيد التجهيز</option>
+          <option value="تم الشحن">تم الشحن</option>
+          <option value="مكتمل">مكتمل</option>
+          <option value="ملغي">ملغي</option>
+        </select>
+        <button type="submit" class="primary">إضافة طلب</button>
+      </form>
+
+      <div class="summary" id="summary"></div>
+
+      <div class="toolbar">
+        <button type="button" class="ghost" id="exportBtn">تصدير JSON</button>
+        <label class="file-btn">
+          استيراد JSON
+          <input type="file" id="importFile" accept="application/json" hidden />
+        </label>
+        <button type="button" class="danger" id="clearBtn">مسح الكل</button>
+      </div>
+      <p class="muted">يدعم قراءة الأرقام بفواصل الآلاف مثل 115.000 أو 115,000 ويحفظ البيانات تلقائياً في المتصفح.</p>
+    </div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>العميل</th>
+            <th>المنتج</th>
+            <th>الإجمالي</th>
+            <th>المدفوع</th>
+            <th>المتبقي</th>
+            <th>الحالة</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "siparis_defteri_orders_v1";
+    let orders = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    function parseNumber(val) {
+      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+      const cleaned = String(val || "")
+        .trim()
+        .replace(/\s+/g, "")
+        .replace(/[٠-٩]/g, d => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)])
+        .replace(/[۰-۹]/g, d => "0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
+
+      if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
+        return Number(cleaned.replace(/\./g, "").replace(",", ".")) || 0;
+      }
+      if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(cleaned)) {
+        return Number(cleaned.replace(/,/g, "")) || 0;
+      }
+      const normalized = cleaned.replace(/,/g, ".");
+      const parts = normalized.split(".");
+      if (parts.length > 2) {
+        const dec = parts.pop();
+        return Number(parts.join("") + "." + dec) || 0;
+      }
+      return Number(normalized) || 0;
+    }
+
+    function formatNum(num) {
+      return new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 }).format(num || 0);
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      render();
+    }
+
+    function whatsappUrl(order) {
+      const digits = String(order.phone || "").replace(/\D+/g, "");
+      const remaining = Math.max(0, parseNumber(order.total) - parseNumber(order.paid));
+      const statusMap = {
+        "قيد التجهيز": "Hazırlık aşamasında",
+        "تم الشحن": "Kargoya verildi",
+        "مكتمل": "Tamamlandı",
+        "ملغي": "İptal edildi"
+      };
+      const trStatus = statusMap[order.status] || order.status;
+      const msg = encodeURIComponent(
+        `Merhaba ${order.customer}, (${order.item}) siparişiniz hakkında - Durum: ${trStatus}, Toplam: ${formatNum(order.total)}, Ödenen: ${formatNum(order.paid)}, Kalan: ${formatNum(remaining)}.`
+      );
+      return digits ? `https://wa.me/${digits}?text=${msg}` : `https://wa.me/?text=${msg}`;
+    }
+
+    function render() {
+      const body = document.getElementById("ordersBody");
+      const summary = document.getElementById("summary");
+      let totalSum = 0, paidSum = 0, remSum = 0;
+
+      body.innerHTML = "";
+      orders.forEach((o, idx) => {
+        const total = parseNumber(o.total);
+        const paid = parseNumber(o.paid);
+        const rem = total - paid;
+        totalSum += total;
+        paidSum += paid;
+        remSum += rem;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(o.customer)}<div class="muted">${escapeHtml(o.phone || "")}</div></td>
+          <td>${escapeHtml(o.item)}</td>
+          <td>${formatNum(total)}</td>
+          <td>${formatNum(paid)}</td>
+          <td>${formatNum(rem)}</td>
+          <td>
+            <select data-status="${idx}">
+              ${["قيد التجهيز", "تم الشحن", "مكتمل", "ملغي"].map(st =>
+                `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`
+              ).join("")}
+            </select>
+          </td>
+          <td class="actions">
+            <a href="${whatsappUrl(o)}" target="_blank" rel="noopener"><button type="button">واتساب</button></a>
+            <button type="button" class="danger" data-del="${idx}">حذف</button>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+
+      summary.innerHTML = `
+        <span>عدد الطلبات: ${orders.length}</span>
+        <span>الإجمالي: ${formatNum(totalSum)}</span>
+        <span>المدفوع: ${formatNum(paidSum)}</span>
+        <span>المتبقي: ${formatNum(remSum)}</span>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", e => {
+      e.preventDefault();
+      orders.unshift({
+        id: Date.now(),
+        customer: document.getElementById("customer").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        item: document.getElementById("item").value.trim(),
+        total: parseNumber(document.getElementById("total").value),
+        paid: parseNumber(document.getElementById("paid").value),
+        status: document.getElementById("status").value
+      });
+      e.target.reset();
+      document.getElementById("paid").value = "0";
+      save();
+    });
+
+    document.getElementById("ordersBody").addEventListener("change", e => {
+      if (e.target.matches("select[data-status]")) {
+        const i = Number(e.target.dataset.status);
+        orders[i].status = e.target.value;
+        save();
+      }
+    });
+
+    document.getElementById("ordersBody").addEventListener("click", e => {
+      if (e.target.matches("button[data-del]")) {
+        const i = Number(e.target.dataset.del);
+        orders.splice(i, 1);
+        save();
+      }
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(orders, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "siparis-defteri-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importFile").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || "[]"));
+          if (Array.isArray(data)) {
+            orders = data;
+            save();
+          }
+        } catch {
+          alert("ملف JSON غير صالح");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      if (confirm("هل تريد مسح جميع الطلبات؟")) {
+        orders = [];
+        save();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
