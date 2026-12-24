@@ -47,11 +47,7 @@
       border: 1px solid var(--border);
     }
 
-    .title {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
+    .title { margin: 0; font-size: 1.25rem; font-weight: 700; }
 
     .card {
       background: var(--card);
@@ -122,12 +118,7 @@
       font-weight: 600;
     }
 
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .stats {
       display: grid;
@@ -143,11 +134,7 @@
       font-size: 0.95rem;
     }
 
-    .note {
-      color: var(--muted);
-      font-size: 0.88rem;
-      margin: 0;
-    }
+    .note { color: var(--muted); font-size: 0.88rem; margin: 0; }
 
     .table-wrap {
       overflow-x: auto;
@@ -156,11 +143,7 @@
       border: 1px solid var(--border);
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 680px;
-    }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
 
     th, td {
       padding: 10px 12px;
@@ -169,16 +152,8 @@
       vertical-align: middle;
     }
 
-    .actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.85rem;
-    }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-sm { padding: 6px 10px; font-size: 0.85rem; }
   </style>
 </head>
 <body>
@@ -284,7 +259,7 @@
           "İptal edildi": "İptal edildi"
         },
         waText: (o, rem) =>
-          `Merhaba ${o.customer}, (${o.item}) siparişiniz hakkında - Durum: ${o.status}, Toplam: ${o.total}, Ödenen: ${o.paid}, Kalan: ${rem}.`
+          `Merhaba ${o.customer}, (${o.item}) siparişiniz hakkında - Durum: ${o.status}, Toplam: ${formatNum(o.total)}, Ödenen: ${formatNum(o.paid)}, Kalan: ${formatNum(rem)}.`
       },
       ar: {
         dir: "rtl",
@@ -324,7 +299,7 @@
           "İptal edildi": "ملغي"
         },
         waText: (o, rem) =>
-          `مرحباً ${o.customer}، بخصوص طلبك (${o.item}) - الحالة: ${o.status}، الإجمالي: ${o.total}، المدفوع: ${o.paid}، المتبقي: ${rem}.`
+          `مرحباً ${o.customer}، بخصوص طلبك (${o.item}) - الحالة: ${o.status}، الإجمالي: ${formatNum(o.total)}، المدفوع: ${formatNum(o.paid)}، المتبقي: ${formatNum(rem)}.`
       }
     };
 
@@ -332,9 +307,29 @@
     let orders = loadOrders();
 
     function parseNumber(val) {
-      const cleaned = String(val ?? "").replace(/[^\d.-]/g, "");
-      const num = Number(cleaned);
+      let s = String(val ?? "").trim().replace(/\s+/g, "");
+      if (!s) return 0;
+      if (/^\d{1,3}([.,]\d{3})+$/.test(s)) {
+        return Number(s.replace(/[.,]/g, "")) || 0;
+      }
+      s = s.replace(/[^\d.,-]/g, "");
+      if (s.includes(".") && s.includes(",")) {
+        s = s.replace(/\./g, "").replace(",", ".");
+      } else if (s.includes(",")) {
+        const parts = s.split(",");
+        s = parts[parts.length - 1].length === 3 ? s.replace(/,/g, "") : s.replace(",", ".");
+      } else if (s.includes(".")) {
+        const parts = s.split(".");
+        if (parts[parts.length - 1].length === 3) s = s.replace(/\./g, "");
+      }
+      const num = Number(s);
       return Number.isFinite(num) ? num : 0;
+    }
+
+    function formatNum(n) {
+      const num = parseNumber(n);
+      const locale = currentLang === "ar" ? "ar-EG" : "tr-TR";
+      return num.toLocaleString(locale, { maximumFractionDigits: 0 });
     }
 
     function normalizePhoneTR(rawPhone) {
@@ -371,16 +366,7 @@
 
       if (!customer || !phone || !item) return;
 
-      orders.unshift({
-        id: Date.now(),
-        customer,
-        phone,
-        item,
-        total,
-        paid,
-        status
-      });
-
+      orders.unshift({ id: Date.now(), customer, phone, item, total, paid, status });
       saveOrders();
       e.target.reset();
       document.getElementById("paidInput").value = "0";
@@ -507,9 +493,9 @@
 
       document.getElementById("statsBox").innerHTML = `
         <div class="stat">${t.countLabel}: <strong>${orders.length}</strong></div>
-        <div class="stat">${t.totalLabel}: <strong>${totalSum.toLocaleString()}</strong></div>
-        <div class="stat">${t.paidLabel}: <strong>${paidSum.toLocaleString()}</strong></div>
-        <div class="stat">${t.remainingLabel}: <strong>${remSum.toLocaleString()}</strong></div>
+        <div class="stat">${t.totalLabel}: <strong>${formatNum(totalSum)}</strong></div>
+        <div class="stat">${t.paidLabel}: <strong>${formatNum(paidSum)}</strong></div>
+        <div class="stat">${t.remainingLabel}: <strong>${formatNum(remSum)}</strong></div>
       `;
 
       const tbody = document.getElementById("ordersBody");
@@ -525,9 +511,9 @@
             <td>${escapeHtml(o.customer)}</td>
             <td dir="ltr">${escapeHtml(phoneNormalized)}</td>
             <td>${escapeHtml(o.item)}</td>
-            <td>${total.toLocaleString()}</td>
-            <td>${paid.toLocaleString()}</td>
-            <td>${rem.toLocaleString()}</td>
+            <td>${formatNum(total)}</td>
+            <td>${formatNum(paid)}</td>
+            <td>${formatNum(rem)}</td>
             <td>${escapeHtml(statusLabel)}</td>
             <td>
               <div class="actions">
