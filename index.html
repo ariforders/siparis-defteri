@@ -428,15 +428,17 @@
       };
       reader.readAsText(file);
     }
-
     function buildWhatsAppUrl(order) {
-      const phone = normalizePhoneTR(order.phone);
-      const total = parseNumber(order.total);
-      const paid = parseNumber(order.paid);
-      const remaining = Math.max(0, total - paid);
-      const text = I18N[currentLang].waText({ ...order, total, paid }, remaining);
-      return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
-    }
+  const phone = normalizePhoneTR(order.phone);
+  const total = parseNumber(order.total);
+  const paid = parseNumber(order.paid);
+  const remaining = Math.max(0, total - paid);
+  const t = I18N[currentLang];
+  const statusLabel = t.statuses[order.status] || order.status;
+  const text = t.waText({ ...order, status: statusLabel, total, paid }, remaining);
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+}
+
 
     function toggleLang() {
       currentLang = currentLang === "tr" ? "ar" : "tr";
