@@ -327,11 +327,20 @@
       return Number.isFinite(num) ? num : 0;
     }
 
-    function formatNum(n) {
-      const num = parseNumber(n);
-      const locale = currentLang === "ar" ? "ar-EG" : "tr-TR";
-      return num.toLocaleString(locale, { maximumFractionDigits: 0 });
-    }
+    function toLatinDigits(val) {
+  return String(val ?? "")
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
+    .replace(/٬/g, ".");
+}
+
+function formatNum(n) {
+  const num = parseNumber(n);
+  const locale = currentLang === "ar" ? "ar-EG" : "tr-TR";
+  return toLatinDigits(num.toLocaleString(locale, { maximumFractionDigits: 0 }));
+}
+
+    
 
     function normalizePhoneTR(rawPhone) {
       const digits = String(rawPhone || "").replace(/\D/g, "");
