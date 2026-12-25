@@ -379,7 +379,7 @@ function formatNum(n) {
       orders.unshift({ id: Date.now(), customer, phone, item, total, paid, status });
       saveOrders();
       e.target.reset();
-      document.getElementById("paidInput").value = "0";
+      document.getElementById("paidInput").value = "";
       document.getElementById("statusSelect").value = STATUS_LIST[0];
       render();
     }
@@ -436,7 +436,7 @@ function formatNum(n) {
   const remaining = Math.max(0, total - paid);
   const t = I18N[currentLang];
   const statusLabel = t.statuses[order.status] || order.status;
-  const text = t.waText({ ...order, status: statusLabel, total, paid }, remaining);
+  const text = t.waText({ customer: order.customer, item: order.item, status: statusLabel, total, paid }, remaining);
   const cleanText = toLatinDigits(text);
   return `https://wa.me/${phone}?text=${encodeURIComponent(cleanText)}`;
   
