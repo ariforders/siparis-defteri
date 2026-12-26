@@ -52,7 +52,7 @@
         <input id="importFile" type="file" accept="application/json" style="display:none" />
         <button id="clearAllBtn" class="danger" type="button">Tümünü temizle</button>
       </div>
-      <div id="helperNote" class="note"></div>
+      
     </div>
 
     <div id="statsBox" class="stats"></div>
@@ -88,7 +88,7 @@
         totalPh: "Toplam (örnek: 115.000)", paidPh: "Ödenen (örnek: 80.000)", add: "Sipariş ekle",
         exportJson: "JSON dışa aktar", importJson: "JSON içe aktar", clearAll: "Tümünü temizle",
         confirmClear: "Tüm siparişler silinsin mi?", importOk: "JSON içe aktarıldı.", importErr: "Geçersiz JSON.",
-        note: "115.000 binlik ayraçları destekler; WhatsApp numaraları 905... formatına çevrilir.",
+        
         countLabel: "Sipariş sayısı", totalLabel: "Toplam", paidLabel: "Ödenen", remainingLabel: "Kalan",
         thCustomer: "Müşteri", thPhone: "Telefon", thItem: "Ürün", thTotal: "Toplam", thPaid: "Ödenen",
         thRemaining: "Kalan", thStatus: "Durum", thActions: "İşlem", waBtn: "WhatsApp", delBtn: "Sil",
@@ -107,7 +107,7 @@
         totalPh: "الإجمالي (مثال: 115.000)", paidPh: "المدفوع (مثال: 80.000)", add: "إضافة طلب",
         exportJson: "تصدير JSON", importJson: "استيراد JSON", clearAll: "مسح الكل",
         confirmClear: "هل أنت متأكد من حذف جميع الطلبات؟", importOk: "تم الاستيراد بنجاح.", importErr: "ملف JSON غير صالح.",
-        note: "يدعم الأرقام بفواصل الآلاف مثل 115.000 ويحوّل أرقام واتساب تلقائياً إلى 905...",
+        
         countLabel: "عدد الطلبات", totalLabel: "الإجمالي", paidLabel: "المدفوع", remainingLabel: "المتبقي",
         thCustomer: "العميل", thPhone: "الهاتف", thItem: "المنتج", thTotal: "الإجمالي", thPaid: "المدفوع",
         thRemaining: "المتبقي", thStatus: "الحالة", thActions: "إجراء", waBtn: "واتساب", delBtn: "حذف",
@@ -268,8 +268,9 @@
       setText("appTitle", t.title); setText("langBtn", t.toggle);
       setPh("customerInput", t.customerPh); setPh("phoneInput", t.phonePh); setPh("itemInput", t.itemPh);
       setPh("totalInput", t.totalPh); setPh("paidInput", t.paidPh); setText("addBtn", t.add);
+
       setText("exportBtn", t.exportJson); setText("importBtn", t.importJson); setText("clearAllBtn", t.clearAll);
-      setText("helperNote", t.note);
+      
       ["thCustomer","thPhone","thItem","thTotal","thPaid","thRemaining","thStatus","thActions"].forEach(id => setText(id, t[id]));
 
       const select = document.getElementById("statusSelect");
