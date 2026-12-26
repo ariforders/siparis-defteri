@@ -299,10 +299,9 @@
           "Tamamlandı": "مكتمل",
           "İptal edildi": "ملغي"
         },
-        waText: (o, rem) =>
-          `مرحباً ${o.customer}، بخصوص طلبك (${o.item}) - الحالة: ${o.status}، الإجمالي: ${formatNum(o.total)}، المدفوع: ${formatNum(o.paid)}، المتبقي: ${formatNum(rem)}.`
-      }
-    };
+     waText: (o, rem) => `مرحباً ${o.customer} بخصوص طلبك (${o.item}) - الحالة: ${o.status}، الإجمالي: ${formatNum(o.total)}، المدفوع: ${formatNum(o.paid)}، المتبقي: ${formatNum(rem)}
+     },
+};
 
     let currentLang = localStorage.getItem(LANG_KEY) === "ar" ? "ar" : "tr";
     let orders = loadOrders();
@@ -436,10 +435,13 @@ function formatNum(n) {
   const remaining = Math.max(0, total - paid);
   const t = I18N[currentLang];
   const statusLabel = t.statuses[order.status] || order.status;
-  const text = t.waText({ customer: order.customer, item: order.item, status: statusLabel, total, paid }, remaining);
+    const text = t.waText(
+    { customer: order.customer, item: order.item, status: statusLabel, total: total, paid: paid },
+    remaining
+  );
   const cleanText = toLatinDigits(text);
   return `https://wa.me/${phone}?text=${encodeURIComponent(cleanText)}`;
-  
+
 }
 
 
