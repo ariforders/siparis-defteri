@@ -5,28 +5,85 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title id="appTitle">Sipariş Defteri</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#22c55e; --danger:#ef4444; --border:#334155; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:16px; }
-    .wrap { max-width:960px; margin:0 auto; }
-    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
-    h1 { margin:0; font-size:1.35rem; }
-    button, .btn { background:#334155; color:#fff; border:1px solid var(--border); padding:9px 14px; border-radius:8px; cursor:pointer; font-size:0.95rem; text-decoration:none; display:inline-block; }
-    button.primary { background:var(--accent); color:#052e16; border:none; font-weight:700; }
-    button.danger { background:var(--danger); border:none; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px; }
-    form { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
-    input, select { width:100%; padding:10px; border-radius:8px; border:1px solid var(--border); background:#0f172a; color:#fff; }
-    .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:14px; }
-    .stat { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px; }
-    .note { color:var(--muted); font-size:0.85rem; margin-top:8px; }
-    .table-wrap { overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; min-width:720px; }
-    th, td { padding:10px; border-bottom:1px solid var(--border); text-align:start; font-size:0.9rem; }
-    .actions { display:flex; gap:6px; }
-    .btn-wa { background:#16a34a; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-size:0.82rem; }
-    .btn-sm { padding:6px 10px; font-size:0.82rem; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 1.35rem; }
+    button, .btn {
+      background: #334155;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    button.primary { background: var(--accent); color: #052e16; border: none; font-weight: 700; }
+    button.danger { background: var(--danger); border: none; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+    }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .stat .label { color: var(--muted); font-size: 0.85rem; }
+    .stat .val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 740px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: start; font-size: 0.9rem; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-wa { background: #16a34a; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 0.82rem; }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
   </style>
 </head>
 <body>
@@ -46,13 +103,18 @@
         <select id="statusSelect"></select>
         <button id="addBtn" class="primary" type="submit">Sipariş ekle</button>
       </form>
+
       <div class="toolbar">
-        <button id="exportBtn" type="button">JSON dışa aktar</button>
-<button id="importBtn" class="btn" type="button">JSON içe aktar</button>
-<input id="importFile" type="file" accept=".json,application/json,text/plain,*/*" style="position:absolute;left:-9999px;opacity:0;width:1px;height:1px;" />
+        <button id="exportBtn" class="btn" type="button">JSON dışa aktar</button>
+        <button id="importBtn" class="btn" type="button">JSON içe aktar</button>
+        <input
+          id="importFile"
+          type="file"
+          accept=".json,application/json,text/plain,*/*"
+          style="position:absolute;left:-9999px;opacity:0;width:1px;height:1px;"
+        />
         <button id="clearAllBtn" class="danger" type="button">Tümünü temizle</button>
       </div>
-      
     </div>
 
     <div id="statsBox" class="stats"></div>
@@ -79,19 +141,44 @@
   <script>
     const STORAGE_KEY = "siparis_defteri_orders_v1";
     const LANG_KEY = "siparis_defteri_lang_v1";
-    const STATUS_LIST = ["Hazırlık aşamasında", "Kargoya verildi", "Tamamlandı", "İptal edildi"];
+    const STATUS_LIST = [
+      "Hazırlık aşamasında",
+      "Kargoya verildi",
+      "Tamamlandı",
+      "İptal edildi"
+    ];
 
     const I18N = {
       tr: {
-        dir: "ltr", title: "Sipariş Defteri", toggle: "العربية",
-        customerPh: "Müşteri adı", phonePh: "WhatsApp (905... / +905...)", itemPh: "Ürün açıklaması",
-        totalPh: "Toplam (örnek: 115.000)", paidPh: "Ödenen (örnek: 80.000)", add: "Sipariş ekle",
-        exportJson: "JSON dışa aktar", importJson: "JSON içe aktar", clearAll: "Tümünü temizle",
-        confirmClear: "Tüm siparişler silinsin mi?", importOk: "JSON içe aktarıldı.", importErr: "Geçersiz JSON.",
-        
-        countLabel: "Sipariş sayısı", totalLabel: "Toplam", paidLabel: "Ödenen", remainingLabel: "Kalan",
-        thCustomer: "Müşteri", thPhone: "Telefon", thItem: "Ürün", thTotal: "Toplam", thPaid: "Ödenen",
-        thRemaining: "Kalan", thStatus: "Durum", thActions: "İşlem", waBtn: "WhatsApp", delBtn: "Sil",
+        dir: "ltr",
+        title: "Sipariş Defteri",
+        toggle: "العربية",
+        customerPh: "Müşteri adı",
+        phonePh: "WhatsApp (905... / +905...)",
+        itemPh: "Ürün açıklaması",
+        totalPh: "Toplam (örnek: 115.000)",
+        paidPh: "Ödenen (örnek: 80.000)",
+        add: "Sipariş ekle",
+        exportJson: "JSON dışa aktar",
+        importJson: "JSON içe aktar",
+        clearAll: "Tümünü temizle",
+        confirmClear: "Tüm siparişler silinsin mi?",
+        importOk: "JSON içe aktarıldı.",
+        importErr: "Geçerli bir JSON dosyası seçin.",
+        countLabel: "Sipariş sayısı",
+        totalLabel: "Toplam",
+        paidLabel: "Ödenen",
+        remainingLabel: "Kalan",
+        thCustomer: "Müşteri",
+        thPhone: "Telefon",
+        thItem: "Ürün",
+        thTotal: "Toplam",
+        thPaid: "Ödenen",
+        thRemaining: "Kalan",
+        thStatus: "Durum",
+        thActions: "İşlem",
+        delBtn: "Sil",
+        waBtn: "WhatsApp",
         statuses: {
           "Hazırlık aşamasında": "Hazırlık aşamasında",
           "Kargoya verildi": "Kargoya verildi",
@@ -99,18 +186,38 @@
           "İptal edildi": "İptal edildi"
         },
         waText: (o, rem) =>
-          `Merhaba ${o.customer}, (${o.item}) siparişiniz hakkında - Durum: ${o.status}, Toplam: ${formatNum(o.total)}, Ödenen: ${formatNum(o.paid)}, Kalan: ${formatNum(rem)}`
+          `Merhaba ${o.customer}, (${o.item}) siparişiniz hakkında - Durum: ${o.status}, Toplam: ${formatNum(o.total)}, Ödenen: ${formatNum(o.paid)}, Kalan: ${formatNum(rem)}.`
       },
       ar: {
-        dir: "rtl", title: "دفتر الطلبات", toggle: "Türkçe",
-        customerPh: "اسم العميل", phonePh: "واتساب (...905+ / ...905)", itemPh: "وصف الطلب",
-        totalPh: "الإجمالي (مثال: 115.000)", paidPh: "المدفوع (مثال: 80.000)", add: "إضافة طلب",
-        exportJson: "تصدير JSON", importJson: "استيراد JSON", clearAll: "مسح الكل",
-        confirmClear: "هل أنت متأكد من حذف جميع الطلبات؟", importOk: "تم الاستيراد بنجاح.", importErr: "ملف JSON غير صالح.",
-        
-        countLabel: "عدد الطلبات", totalLabel: "الإجمالي", paidLabel: "المدفوع", remainingLabel: "المتبقي",
-        thCustomer: "العميل", thPhone: "الهاتف", thItem: "المنتج", thTotal: "الإجمالي", thPaid: "المدفوع",
-        thRemaining: "المتبقي", thStatus: "الحالة", thActions: "إجراء", waBtn: "واتساب", delBtn: "حذف",
+        dir: "rtl",
+        title: "دفتر الطلبات",
+        toggle: "Türkçe",
+        customerPh: "اسم العميل",
+        phonePh: "واتساب (905... / +905...)",
+        itemPh: "وصف الطلب",
+        totalPh: "الإجمالي (مثال: 115.000)",
+        paidPh: "المدفوع (مثال: 80.000)",
+        add: "إضافة طلب",
+        exportJson: "تصدير JSON",
+        importJson: "استيراد JSON",
+        clearAll: "مسح الكل",
+        confirmClear: "هل أنت متأكد من حذف جميع الطلبات؟",
+        importOk: "تم الاستيراد بنجاح.",
+        importErr: "يرجى اختيار ملف JSON صالح.",
+        countLabel: "عدد الطلبات",
+        totalLabel: "الإجمالي",
+        paidLabel: "المدفوع",
+        remainingLabel: "المتبقي",
+        thCustomer: "العميل",
+        thPhone: "الهاتف",
+        thItem: "المنتج",
+        thTotal: "الإجمالي",
+        thPaid: "المدفوع",
+        thRemaining: "المتبقي",
+        thStatus: "الحالة",
+        thActions: "إجراء",
+        delBtn: "حذف",
+        waBtn: "واتساب",
         statuses: {
           "Hazırlık aşamasında": "قيد التجهيز",
           "Kargoya verildi": "تم الشحن",
@@ -118,198 +225,265 @@
           "İptal edildi": "ملغي"
         },
         waText: (o, rem) =>
-          `مرحباً ${o.customer} بخصوص طلبك (${o.item}) - الحالة: ${o.status}، الإجمالي: ${formatNum(o.total)}، المدفوع: ${formatNum(o.paid)}، المتبقي: ${formatNum(rem)}`
+          `مرحباً ${o.customer}، بخصوص طلبك (${o.item}) - الحالة: ${o.status}، الإجمالي: ${formatNum(o.total)}، المدفوع: ${formatNum(o.paid)}، المتبقي: ${formatNum(rem)}.`
       }
     };
-
-    let currentLang = localStorage.getItem(LANG_KEY) === "ar" ? "ar" : "tr";
-    let orders = loadOrders();
 
     function toLatinDigits(val) {
       return String(val ?? "")
         .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632))
-        .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776))
-        .replace(/٫/g, ".");
+        .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776));
     }
 
-    function parseNumber(val) {
-      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
-      let s = toLatinDigits(val).trim().replace(/\s+/g, "");
-      if (!s) return 0;
-      if (/^\d{1,3}([.,]\d{3})+$/.test(s)) return Number(s.replace(/[.,]/g, "")) || 0;
-      s = s.replace(/[^\d.,-]/g, "");
-      if (s.includes(".") && s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
-      else if (s.includes(",")) {
-        const p = s.split(",");
-        s = p[p.length - 1].length === 3 ? s.replace(/,/g, "") : s.replace(",", ".");
-      } else if (s.includes(".")) {
-        const p = s.split(".");
-        if (p[p.length - 1].length === 3) s = s.replace(/\./g, "");
-      }
-      const n = Number(s);
+    function parseNum(val) {
+      const cleaned = toLatinDigits(val).replace(/[^\d.-]/g, "");
+      const n = Number(cleaned);
       return Number.isFinite(n) ? n : 0;
     }
 
     function formatNum(n) {
-      return toLatinDigits(Math.round(parseNumber(n)).toLocaleString("tr-TR", { maximumFractionDigits: 0 }));
+      return Number(n || 0).toLocaleString("tr-TR");
     }
 
-    function normalizePhoneTR(raw) {
-      const d = toLatinDigits(raw).replace(/\D/g, "");
-      if (!d) return "";
-      if (d.startsWith("90")) return d;
-      if (d.startsWith("0")) return "90" + d.slice(1);
-      if (d.startsWith("5") && d.length === 10) return "90" + d;
+    function normalizePhone(raw) {
+      let d = toLatinDigits(raw).replace(/\D/g, "");
+      if (d.startsWith("00")) d = d.slice(2);
+      if (d.startsWith("05") && d.length === 11) d = "9" + d;
+      if (d.startsWith("5") && d.length === 10) d = "90" + d;
       return d;
     }
 
     function loadOrders() {
       try {
-        const r = localStorage.getItem(STORAGE_KEY);
-        const p = r ? JSON.parse(r) : [];
-        return Array.isArray(p) ? p : [];
-      } catch { return []; }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = JSON.parse(raw || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
     }
 
-    function saveOrders() { localStorage.setItem(STORAGE_KEY, JSON.stringify(orders)); }
+    function saveOrders() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    }
 
-    function addOrder(e) {
+    let currentLang = localStorage.getItem(LANG_KEY) === "ar" ? "ar" : "tr";
+    let orders = loadOrders();
+
+    const els = {
+      appTitle: document.getElementById("appTitle"),
+      langBtn: document.getElementById("langBtn"),
+      orderForm: document.getElementById("orderForm"),
+      customerInput: document.getElementById("customerInput"),
+      phoneInput: document.getElementById("phoneInput"),
+      itemInput: document.getElementById("itemInput"),
+      totalInput: document.getElementById("totalInput"),
+      paidInput: document.getElementById("paidInput"),
+      statusSelect: document.getElementById("statusSelect"),
+      addBtn: document.getElementById("addBtn"),
+      exportBtn: document.getElementById("exportBtn"),
+      importBtn: document.getElementById("importBtn"),
+      importFile: document.getElementById("importFile"),
+      clearAllBtn: document.getElementById("clearAllBtn"),
+      statsBox: document.getElementById("statsBox"),
+      ordersBody: document.getElementById("ordersBody"),
+      thCustomer: document.getElementById("thCustomer"),
+      thPhone: document.getElementById("thPhone"),
+      thItem: document.getElementById("thItem"),
+      thTotal: document.getElementById("thTotal"),
+      thPaid: document.getElementById("thPaid"),
+      thRemaining: document.getElementById("thRemaining"),
+      thStatus: document.getElementById("thStatus"),
+      thActions: document.getElementById("thActions")
+    };
+
+    function applyLang() {
+      const t = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = t.dir;
+      els.appTitle.textContent = t.title;
+      els.langBtn.textContent = t.toggle;
+      els.customerInput.placeholder = t.customerPh;
+      els.phoneInput.placeholder = t.phonePh;
+      els.itemInput.placeholder = t.itemPh;
+      els.totalInput.placeholder = t.totalPh;
+      els.paidInput.placeholder = t.paidPh;
+      els.addBtn.textContent = t.add;
+      els.exportBtn.textContent = t.exportJson;
+      els.importBtn.textContent = t.importJson;
+      els.clearAllBtn.textContent = t.clearAll;
+
+      els.thCustomer.textContent = t.thCustomer;
+      els.thPhone.textContent = t.thPhone;
+      els.thItem.textContent = t.thItem;
+      els.thTotal.textContent = t.thTotal;
+      els.thPaid.textContent = t.thPaid;
+      els.thRemaining.textContent = t.thRemaining;
+      els.thStatus.textContent = t.thStatus;
+      els.thActions.textContent = t.thActions;
+
+      const prevStatus = els.statusSelect.value || STATUS_LIST[0];
+      els.statusSelect.innerHTML = STATUS_LIST
+        .map(s => `<option value="${s}">${t.statuses[s] || s}</option>`)
+        .join("");
+      els.statusSelect.value = prevStatus;
+    }
+
+    function renderStats() {
+      const t = I18N[currentLang];
+      const count = orders.length;
+      const totalSum = orders.reduce((acc, o) => acc + parseNum(o.total), 0);
+      const paidSum = orders.reduce((acc, o) => acc + parseNum(o.paid), 0);
+      const remSum = orders.reduce((acc, o) => acc + Math.max(0, parseNum(o.total) - parseNum(o.paid)), 0);
+
+      els.statsBox.innerHTML = `
+        <div class="stat"><div class="label">${t.countLabel}</div><div class="val">${formatNum(count)}</div></div>
+        <div class="stat"><div class="label">${t.totalLabel}</div><div class="val">${formatNum(totalSum)} TL</div></div>
+        <div class="stat"><div class="label">${t.paidLabel}</div><div class="val">${formatNum(paidSum)} TL</div></div>
+        <div class="stat"><div class="label">${t.remainingLabel}</div><div class="val">${formatNum(remSum)} TL</div></div>
+      `;
+    }
+
+    function render() {
+      applyLang();
+      renderStats();
+      const t = I18N[currentLang];
+
+      els.ordersBody.innerHTML = orders.map((o, idx) => {
+        const total = parseNum(o.total);
+        const paid = parseNum(o.paid);
+        const rem = Math.max(0, total - paid);
+        const phone = normalizePhone(o.phone);
+        const waMsg = encodeURIComponent(t.waText(o, rem));
+        const waHref = phone ? `https://wa.me/${phone}?text=${waMsg}` : "#";
+
+        const statusOptions = STATUS_LIST
+          .map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${t.statuses[s] || s}</option>`)
+          .join("");
+
+        return `
+          <tr>
+            <td>${escapeHtml(o.customer || "")}</td>
+            <td dir="ltr">${escapeHtml(o.phone || "")}</td>
+            <td>${escapeHtml(o.item || "")}</td>
+            <td>${formatNum(total)} TL</td>
+            <td>${formatNum(paid)} TL</td>
+            <td>${formatNum(rem)} TL</td>
+            <td><select data-idx="${idx}" class="row-status">${statusOptions}</select></td>
+            <td class="actions">
+              <a class="btn-wa" href="${waHref}" target="_blank" rel="noopener">${t.waBtn}</a>
+              <button type="button" class="danger btn-sm row-del" data-idx="${idx}">${t.delBtn}</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    els.langBtn.addEventListener("click", () => {
+      currentLang = currentLang === "tr" ? "ar" : "tr";
+      localStorage.setItem(LANG_KEY, currentLang);
+      render();
+    });
+
+    els.orderForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const customer = document.getElementById("customerInput").value.trim();
-      const phone = document.getElementById("phoneInput").value.trim();
-      const item = document.getElementById("itemInput").value.trim();
-      const total = parseNumber(document.getElementById("totalInput").value);
-      const paid = parseNumber(document.getElementById("paidInput").value);
-      const status = document.getElementById("statusSelect").value || STATUS_LIST[0];
-      if (!customer || !phone || !item) return;
-      orders.unshift({ id: Date.now(), customer, phone, item, total, paid, status });
+      const order = {
+        id: Date.now(),
+        customer: els.customerInput.value.trim(),
+        phone: els.phoneInput.value.trim(),
+        item: els.itemInput.value.trim(),
+        total: parseNum(els.totalInput.value),
+        paid: parseNum(els.paidInput.value),
+        status: els.statusSelect.value || STATUS_LIST[0]
+      };
+      orders.unshift(order);
       saveOrders();
-      e.target.reset();
+      els.orderForm.reset();
       render();
-    }
+    });
 
-    function deleteOrder(id) {
-      orders = orders.filter(o => String(o.id) !== String(id));
-      saveOrders();
-      render();
-    }
+    els.ordersBody.addEventListener("change", (e) => {
+      if (!e.target.classList.contains("row-status")) return;
+      const idx = Number(e.target.dataset.idx);
+      if (orders[idx]) {
+        orders[idx].status = e.target.value;
+        saveOrders();
+        renderStats();
+      }
+    });
 
-    function clearAllOrders() {
-      if (!confirm(I18N[currentLang].confirmClear)) return;
-      orders = [];
-      saveOrders();
-      render();
-    }
+    els.ordersBody.addEventListener("click", (e) => {
+      if (!e.target.classList.contains("row-del")) return;
+      const idx = Number(e.target.dataset.idx);
+      if (orders[idx]) {
+        orders.splice(idx, 1);
+        saveOrders();
+        render();
+      }
+    });
 
-    function exportJson() {
+    els.exportBtn.addEventListener("click", () => {
+      const dateStr = new Date().toISOString().slice(0, 10);
       const blob = new Blob([JSON.stringify(orders, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `siparis-defteri-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `siparis-defteri-${dateStr}.json`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
-    }
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
 
-    function importJson(e) {
+    els.importBtn.addEventListener("click", () => {
+      els.importFile.value = "";
+      els.importFile.click();
+    });
+
+    els.importFile.addEventListener("change", async (e) => {
+      const t = I18N[currentLang];
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || "[]"));
-          if (!Array.isArray(parsed)) throw new Error();
-          orders = parsed.map((o, i) => ({
-            id: o.id ?? Date.now() + i,
-            customer: String(o.customer || ""),
-            phone: String(o.phone || ""),
-            item: String(o.item || ""),
-            total: parseNumber(o.total),
-            paid: parseNumber(o.paid),
-            status: STATUS_LIST.includes(o.status) ? o.status : STATUS_LIST[0]
-          }));
-          saveOrders();
-          render();
-          alert(I18N[currentLang].importOk);
-        } catch { alert(I18N[currentLang].importErr); }
-      };
-      reader.readAsText(file);
-    }
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const imported = Array.isArray(parsed) ? parsed : parsed && Array.isArray(parsed.orders) ? parsed.orders : null;
+        if (!imported) throw new Error("Invalid JSON structure");
+        orders = imported.map(o => ({
+          id: o.id || Date.now() + Math.random(),
+          customer: String(o.customer || ""),
+          phone: String(o.phone || ""),
+          item: String(o.item || ""),
+          total: parseNum(o.total),
+          paid: parseNum(o.paid),
+          status: STATUS_LIST.includes(o.status) ? o.status : STATUS_LIST[0]
+        }));
+        saveOrders();
+        render();
+        alert(t.importOk);
+      } catch {
+        alert(t.importErr);
+      } finally {
+        els.importFile.value = "";
+      }
+    });
 
-    function buildWhatsAppUrl(order) {
-      const phone = normalizePhoneTR(order.phone);
-      const total = parseNumber(order.total);
-      const paid = parseNumber(order.paid);
-      const rem = Math.max(0, total - paid);
+    els.clearAllBtn.addEventListener("click", () => {
       const t = I18N[currentLang];
-      const statusLabel = t.statuses[order.status] || order.status;
-      const text = toLatinDigits(t.waText({ customer: order.customer, item: order.item, status: statusLabel, total, paid }, rem));
-      return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
-    }
-
-    function toggleLang() {
-      currentLang = currentLang === "tr" ? "ar" : "tr";
-      localStorage.setItem(LANG_KEY, currentLang);
+      if (!confirm(t.confirmClear)) return;
+      orders = [];
+      saveOrders();
       render();
-    }
+    });
 
-    function escapeHtml(s) {
-      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-    }
-
-    function render() {
-      const t = I18N[currentLang];
-      document.documentElement.lang = currentLang;
-      document.documentElement.dir = t.dir;
-      document.title = t.title;
-      const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      const setPh = (id, v) => { const el = document.getElementById(id); if (el) el.placeholder = v; };
-
-      setText("appTitle", t.title); setText("langBtn", t.toggle);
-      setPh("customerInput", t.customerPh); setPh("phoneInput", t.phonePh); setPh("itemInput", t.itemPh);
-      setPh("totalInput", t.totalPh); setPh("paidInput", t.paidPh); setText("addBtn", t.add);
-
-      setText("exportBtn", t.exportJson); setText("importBtn", t.importJson); setText("clearAllBtn", t.clearAll);
-      
-      ["thCustomer","thPhone","thItem","thTotal","thPaid","thRemaining","thStatus","thActions"].forEach(id => setText(id, t[id]));
-
-      const select = document.getElementById("statusSelect");
-      const prev = select.value || STATUS_LIST[0];
-      select.innerHTML = STATUS_LIST.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(t.statuses[st] || st)}</option>`).join("");
-      select.value = STATUS_LIST.includes(prev) ? prev : STATUS_LIST[0];
-
-      const totalSum = orders.reduce((s, o) => s + parseNumber(o.total), 0);
-      const paidSum = orders.reduce((s, o) => s + parseNumber(o.paid), 0);
-      const remSum = orders.reduce((s, o) => s + Math.max(0, parseNumber(o.total) - parseNumber(o.paid)), 0);
-
-      document.getElementById("statsBox").innerHTML = `
-        <div class="stat">${t.countLabel}: <strong>${orders.length}</strong></div>
-        <div class="stat">${t.totalLabel}: <strong>${formatNum(totalSum)}</strong></div>
-        <div class="stat">${t.paidLabel}: <strong>${formatNum(paidSum)}</strong></div>
-        <div class="stat">${t.remainingLabel}: <strong>${formatNum(remSum)}</strong></div>
-      `;
-
-      document.getElementById("ordersBody").innerHTML = orders.map(o => {
-        const total = parseNumber(o.total), paid = parseNumber(o.paid), rem = Math.max(0, total - paid);
-        return `<tr>
-          <td>${escapeHtml(o.customer)}</td>
-          <td dir="ltr">${escapeHtml(normalizePhoneTR(o.phone))}</td>
-          <td>${escapeHtml(o.item)}</td>
-          <td>${formatNum(total)}</td><td>${formatNum(paid)}</td><td>${formatNum(rem)}</td>
-          <td>${escapeHtml(t.statuses[o.status] || o.status)}</td>
-          <td class="actions">
-            <a class="btn-wa" href="${buildWhatsAppUrl(o)}" target="_blank" rel="noopener noreferrer">${t.waBtn}</a>
-            <button class="danger btn-sm" type="button" onclick="deleteOrder('${escapeHtml(o.id)}')">${t.delBtn}</button>
-          </td>
-        </tr>`;
-      }).join("");
-    }
-
-    document.getElementById("orderForm").addEventListener("submit", addOrder);
-    document.getElementById("langBtn").addEventListener("click", toggleLang);
-    document.getElementById("exportBtn").addEventListener("click", exportJson);
-    document.getElementById("clearAllBtn").addEventListener("click", clearAllOrders);
-    document.getElementById("importFile").addEventListener("change", importJson);
     render();
   </script>
 </body>
